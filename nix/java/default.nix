@@ -4,11 +4,12 @@
 { pkgs }:
 
 let
-  tools = pkgs.runCommand "java-cert-tools" { nativeBuildInputs = [ pkgs.jdk21 ]; } ''
+  tools = pkgs.runCommand "java-security-tools" { nativeBuildInputs = [ pkgs.jdk21 ]; } ''
     mkdir -p "$out"
     cp ${./CheckCerts.java} CheckCerts.java
+    cp ${./CheckJava4Shell.java} CheckJava4Shell.java
     cp ${./RemoveCerts.java} RemoveCerts.java
-    javac --release 17 -d "$out" CheckCerts.java RemoveCerts.java
+    javac --release 17 -d "$out" CheckCerts.java CheckJava4Shell.java RemoveCerts.java
     cp CheckCerts.java "$out/CheckCerts.java"
   '';
 
@@ -71,6 +72,7 @@ let
               *) echo "Java escaped the sanitized runtime: $javaHome" >&2; exit 1 ;;
             esac
             "$out/bin/java" -cp ${tools} CheckCerts
+            "$out/bin/java" -cp ${tools} CheckJava4Shell
           '';
     in
     result;
